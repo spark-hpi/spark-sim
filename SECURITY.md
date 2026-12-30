@@ -1,23 +1,11 @@
 # Security
 
-## Reporting a vulnerability
+If you find a security problem, please don't open a public issue. Use **Report a vulnerability** under Security on this repository instead.
 
-Please report security issues privately via GitHub's **Report a vulnerability** (Security → Advisories)
-on this repository, rather than opening a public issue. We'll respond as soon as we can.
+## Programs from other people
 
-## Running untrusted robot programs
+Every robot program runs in its own worker. It can't see the page, and MicroPython's way into JavaScript is switched off before the program starts. The page also only allows connections to its own address, so a program can't send anything away.
 
-The simulator runs each robot's `main.py` as **real MicroPython**, inside a dedicated Web Worker that
-talks to the physics only over a `SharedArrayBuffer` — it has no DOM and no access to the page. Robot
-programs are also sandboxed within MicroPython: the browser bridge modules (`js`, `jsffi`, `pyscript`)
-are disabled and the simulator's internal interface is removed before a program runs.
+If you host the simulator for others and they run each other's programs, keep the headers from [deploy/SELF-HOST.md](deploy/SELF-HOST.md) and the `Content-Security-Policy` in `index.html`. Don't put it on an address where people are logged in to something else.
 
-As defence in depth, the page sets `Content-Security-Policy: connect-src 'self'` (see `index.html`), so a
-robot program cannot reach the network even if it escaped the MicroPython sandbox. If you **host the
-simulator for others and let them run each other's programs**, keep that header (and the cross-origin
-isolation headers `COOP`/`COEP`) in place, and serve the robot workers from an origin with no sensitive
-cookies or credentials.
-
-Known hardening follow-up: the MicroPython WebAssembly build can be compiled with the JavaScript FFI left
-out entirely (`MICROPY_PY_JSFFI=0`) so the bridge modules do not exist at all, rather than being disabled
-at runtime. Contributions welcome.
+The way into JavaScript is switched off, but still part of the MicroPython build. Building it without (`MICROPY_PY_JSFFI=0`) would be better. If you want to do that, I'm happy about a pull request.

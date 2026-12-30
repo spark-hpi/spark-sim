@@ -1,33 +1,25 @@
-# ★ SPARK Sim — self-host
+# Put it on your own server
 
-Run a SPARK Sim build on your own machine. This is handy as an offline copy, or if you host the
-simulator yourself. It serves the build with the cross-origin isolation headers the simulator needs.
+You need Node 18 or newer. From the repository:
 
-## Run it
+```bash
+npm run build
+node deploy/serve-practice.mjs 8099 ./dist
+```
 
-You need **Node.js 18+** ([nodejs.org](https://nodejs.org)).
+If you got the simulator as a zip file, it's already built. Unzip it and run this in the folder:
 
 ```bash
 node serve-practice.mjs
 ```
 
-Then open **http://localhost:8099** in a browser.
+Then open http://localhost:8099.
 
-Custom port / directory:
-```bash
-node serve-practice.mjs 9000 ./dist-practice
+If you use another server, it has to send these two headers:
+
+```
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Embedder-Policy: require-corp
 ```
 
-## Why a server (and not just opening index.html)?
-
-The simulator runs real MicroPython in Web Workers and talks to the physics via
-`SharedArrayBuffer`. Browsers only allow that under cross-origin isolation, which
-needs two HTTP headers (`Cross-Origin-Opener-Policy` / `Cross-Origin-Embedder-Policy`).
-This tiny server sends them; a `file://` page cannot, so double-clicking
-`index.html` will not work.
-
-## What's included
-
-This is the **practice build**: your code, the physics, the practice arenas
-(sumo, line, free) and the in-app docs. The competition's house bots and the
-Challenge-1 arenas are intentionally not part of it.
+The robots and the physics share memory, and browsers only allow that on pages with these headers. Without them nothing starts. That's also why you can't just open `index.html` with a double click.
